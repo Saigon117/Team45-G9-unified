@@ -1,50 +1,60 @@
-# Team45-G9
+# ⚡ VólticvS — Asesor Energético con IA
+### Team 45 · Oracle ONE G9 · No-Country Simulation
 
-Nuestro Espacio para nuestro Team N45
+Asesor de eficiencia energética que analiza el perfil de consumo del hogar, clasifica su eficiencia, estima costos y genera recomendaciones personalizadas.
 
+---
 
-## Resultados esperados
+## Arquitectura
 
-### Ciencia de Datos
-
-Notebook que contenga:
-- Exploración y limpieza de datos (EDA);
-- Análisis de patrones de consumo;
-- Procesamiento y transformación de variables;
-- Entrenamiento de modelos supervisados;
-- Evaluación utilizando métricas adecuadas;
-- Generación de recomendaciones basadas en reglas o modelos;
-- Serialización del modelo entrenado.
-
-
-### Back-End
-
-API REST que contenga:
-
-- Endpoint para análisis del consumo;
-- Endpoint para consulta de resultados;
-- Validación de entrada;
-- Manejo de errores;
-- Documentación de los endpoints.
+Frontend (HTML/CSS/JS)
+↓
+Flask API (Python) — puerto 5000
+├── /api/analisis-energetico ← spec oficial del hackathon
+├── /api/calcular ← motor rico por artefacto
+└── /api/paises ← tarifas por país
+↓
+Groq (llama-3.1-8b-instant) — solo redacta la narrativa final
 
 
-### OCI
+El LLM nunca calcula números. Todo el consumo y ahorro se calcula con Python puro (determinista). El modelo solo convierte los resultados en texto natural.
 
-Uso de al menos uno de los siguientes servicios:
-- Object Storage para almacenamiento de modelos o datos;
-- OCI Compute para el alojamiento de la API;
-- OCI Functions para procesamiento específico;
-- Base de datos opcional para persistencia.
-- Funcionalidades obligatorias (MVP)
+---
 
-### Análisis del perfil energético
+## Stack
 
-**Endpoint**:
+- **Backend:** Python 3.12, Flask, LangChain
+- **LLM:** Groq — llama-3.1-8b-instant (gratuito)
+- **Frontend:** HTML5, CSS3, JavaScript ES6+
+- **Deploy:** OCI Compute (Always Free), systemd
 
-POST /analisis-energetico
+---
 
-**Entrada**:
+## Instalación local
+
+```bash
+git clone https://github.com/Saigon117/Team45-G9-unified
+cd Team45-G9-unified/app
+python -m venv venv
+venv\Scripts\activate        # Windows
+pip install -r requirements.txt
+cp .env.example .env         # agregar GROQ_API_KEY
+python app.py
 ```
+
+Abre http://localhost:5000
+
+API key gratuita en: https://console.groq.com/keys
+
+---
+
+## Endpoints
+
+### `POST /api/analisis-energetico`
+Spec oficial del hackathon.
+
+**Request:**
+```json
 {
   "consumo_kwh": 420,
   "uso_horario_pico": true,
@@ -53,114 +63,62 @@ POST /analisis-energetico
   "horas_alto_consumo": 8
 }
 ```
-**Salida**:
-```
+
+**Response:**
+```json
 {
   "categoria": "Ineficiente",
-  "probabilidad": 0.81
-}
-```
-
-**Recomendaciones de optimización**
-
-- Salida complementaria:
-```
-{
+  "probabilidad": 0.84,
   "recomendaciones": [
     "Reducir el uso de equipos durante los horarios pico",
     "Evaluar equipos con alto consumo energético",
     "Distribuir las actividades de mayor consumo a lo largo del día"
-  ]
+  ],
+  "costo_estimado_mensual": 315.0
 }
 ```
 
-- Estimación financiera
+### `POST /api/calcular`
+Motor de cálculo detallado por artefacto (electrodomésticos, iluminación, standby).
 
-Utilizando la tarifa de referencia sugerida de $ 0,75 por kWh:
-```
-{
-  "costo_estimado_mensual": 315.00
-}
-```
+### `GET /api/paises`
+Lista de países con tarifas eléctricas de referencia.
 
-### Requisitos mínimos
+---
 
-- Modelo entrenado y cargado correctamente;
-- Clasificación funcional;
-- Generación de recomendaciones;
-- Estimación del costo energético;
-- API documentada;
-- Integración con OCI;
-- Mínimo de tres ejemplos reales o simulados de uso.
+## Estructura del proyecto
 
-
-### Recursos opcionales
-
-- Dashboard de seguimiento;
-- Historial de análisis;
-- Procesamiento por lotes mediante CSV;
-- Containerización con Docker;
-- Pruebas automatizadas;
-- Alertas de alto consumo;
-- Visualizaciones gráficas;
-- Comparación entre períodos;
-- Ranking de eficiencia energética;
-- Simulación de escenarios de ahorro.
+Team45-G9-unified/
+├── app/ # Aplicación principal
+│ ├── app.py # Servidor Flask + endpoints
+│ ├── src/
+│ │ ├── calculos.py # Motor determinista de consumo
+│ │ ├── agente.py # Agente LangChain (CLI)
+│ │ └── tools.py # Tools del agente
+│ ├── templates/ # Frontend (Jean)
+│ ├── static/ # CSS + JS
+│ └── data/ # Datos de referencia
+├── data-science/ # Notebooks y modelos ML
+└── bases/ # Datasets
 
 
+---
 
-## Directrices para Ciencia de Datos
+## Equipo
 
-Cada equipo deberá construir su propia base de datos relacionada con el consumo energético.
+- **Alejandro** — Backend, motor de cálculo, deploy OCI
+- **Jean** — Frontend, UX, diseño
+- **Héctor** — Integración, arquitectura unificada
 
-Los datos podrán ser:
-- Recopilados de fuentes públicas;
-- Obtenidos de bases de datos abiertas;
-- Generados manualmente por el equipo;
-- Simulados para representar diferentes perfiles de consumo.
+---
 
-Se recomienda utilizar:
-- Python;
-- Pandas;
-- Scikit-Learn;
-- Regresión Logística;
-- Random Forest;
-- Árboles de Decisión.
-- Se permite el uso de otros modelos.
+## Estado del MVP
 
-Los equipos deberán definir y justificar los criterios utilizados para caracterizar los diferentes perfiles de eficiencia energética.
-
-
-## Directrices para Back-End
-
-La solución deberá poner a disposición una API REST desarrollada preferentemente en Java con Spring Boot.
-
-La API deberá:
-- Recibir los datos de consumo;
-- Ejecutar el análisis;
-- Devolver la clasificación, probabilidad y recomendaciones;
-- Devolver respuestas en formato JSON;
-- Implementar validaciones y manejo de errores.
-- La arquitectura elegida deberá ser documentada por el equipo.
-
-
-## OCI
-
-La solución debe utilizar al menos un servicio OCI como parte obligatoria del proyecto.
-
-Sugerencias:
-- Object Storage para almacenamiento de modelos o archivos;
-- OCI Compute para el despliegue de la API;
-- OCI Functions para procesamiento complementario;
-- Base de datos opcional para persistencia.
-
-
-## Front-End (opcional)
-
-Opcionalmente, el equipo podrá desarrollar una interfaz sencilla para:
-- Ingreso de información de consumo;
-- Visualización de los resultados del análisis;
-- Visualización de recomendaciones;
-- Presentación de gráficos e indicadores.
-
-El desarrollo del Front-End no es obligatorio para el MVP.
+- [x] Motor de cálculo determinista por artefacto
+- [x] Endpoint spec oficial `/api/analisis-energetico`
+- [x] Interfaz web con tabs por categoría
+- [x] Selector de país con tarifas de referencia
+- [x] Narrativa generada por LLM (Groq)
+- [x] Deploy en OCI Compute
+- [ ] Spring Boot como capa API (próximo paso)
+- [ ] Integración con modelo ML de data-science/
